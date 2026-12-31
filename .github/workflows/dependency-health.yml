@@ -27,8 +27,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       # Audit the committed dependency tree; do not update it on a schedule.
-      - name: Audit all dependencies
-        run: pnpm audit
+      # `dependencies` holds the packages that ship to browsers (n3) or handle
+      # R2 credentials (aws4fetch). A known vulnerability there fails the job.
+      - name: Audit runtime dependencies
+        run: pnpm audit --prod
+      # Findings in development tools appear in the log and do not fail the job.
+      - name: Report development tool findings
+        if: always()
+        continue-on-error: true
+        run: pnpm audit --dev
       - name: Check whether upstream has made overrides unnecessary
         if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '43 20 * * 0')
         run: python3 scripts/ops/check-security-overrides.py
