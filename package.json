@@ -9,28 +9,25 @@
   "scripts": {
     "dev": "wrangler dev --var ENVIRONMENT:development",
     "deploy": "wrangler deploy",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node --test test/*.test.mjs",
+    "test:watch": "node --test --watch test/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "cf-typegen": "wrangler types",
     "vendor:n3": "./scripts/ops/vendor-n3.sh",
     "vendor:label-client": "./scripts/ops/vendor-label-client.sh",
     "seed:ingest": "node scripts/pipeline/ingest.mjs",
     "seed:upload": "node scripts/pipeline/upload-seed.mjs",
-    "prepare": "husky"
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "packageManager": "pnpm@11.3.0",
-  "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.13.2",
-    "@cloudflare/workers-types": "^5.20261217.1",
-    "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0",
+  "dependencies": {
     "aws4fetch": "1.0.20",
+    "n3": "2.13.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "esbuild": "0.28.2",
-    "husky": "^9.1.7",
-    "n3": "2.13.12",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }

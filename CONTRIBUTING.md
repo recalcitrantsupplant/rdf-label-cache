@@ -24,7 +24,7 @@ Everything CI runs is in `scripts/ops/`, so you can reproduce it locally:
 ./scripts/ops/ci.sh              # install (frozen) + typecheck + test — the full CI gate
 # or individually:
 pnpm typecheck               # tsc --noEmit
-pnpm test                    # vitest (Workers pool)
+pnpm test                    # node:test, against wrangler's local Workers runtime
 ```
 
 CI runs `./scripts/ops/ci.sh` on every push and PR (`.github/workflows/ci.yml`). Keep it
@@ -73,10 +73,14 @@ triggers a major bump.
 
 Enforcement is automatic on both sides:
 
-- **Locally** — a husky `commit-msg` hook runs commitlint (`@commitlint/config-conventional`)
-  as you commit. Run `pnpm install` once so husky installs the hook.
-- **In CI** — `commitlint.yml` lints every commit in a PR (Dependabot's machine commits are
+- **Locally** — the `.githooks/commit-msg` hook runs `scripts/ops/commitlint.sh` as you
+  commit. Run `pnpm install` once to enable the hook.
+- **In CI** — `commitlint.yml` runs the same script on every commit in a PR (Dependabot's machine commits are
   exempt).
+
+The script checks the first line: a type from the list above (or `style`, `revert`), an
+optional scope, a lowercase first letter in the summary, no final full stop, and at most
+100 characters.
 
 ## How releases work (release-please)
 
@@ -108,6 +112,8 @@ tags retain their names; new release metadata uses the repository's current name
   the point updates enter the repo, via Dependabot `cooldown` (`.github/dependabot.yml`);
   pnpm's `minimumReleaseAge` is intentionally left unset (see the note in
   `pnpm-workspace.yaml`). Prefer minimal, well-scoped dependencies.
+- `dependencies` holds packages that ship to browsers or handle credentials. Put build,
+  test and deploy tools in `devDependencies`. The daily audit fails only for `dependencies`.
 
 ---
 

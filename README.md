@@ -227,7 +227,7 @@ demo's **Why RDF Label Cache?** page.
 pnpm install
 pnpm dev          # wrangler dev on :8787 (local emulated R2)
 just seed         # or: curl -s localhost:8787/dev/seed   - load sample labels
-pnpm test         # vitest suite (runs handlers on the real Workers runtime)
+pnpm test         # node:test suite (runs the Worker in the local Workers runtime)
 pnpm typecheck
 ```
 
@@ -284,14 +284,15 @@ by key, so changed labels update in place. Override the port with `PORT=8790`.
   push [Conventional Commits](https://www.conventionalcommits.org/) to `main`; it
   maintains a release PR, and merging it tags `vX.Y.Z` + cuts a GitHub Release.
 - **Supply-chain**: Dependabot with a 7-day `cooldown` (won't adopt a release
-  until it's a week old); commit messages linted by commitlint (+ a local husky
-  hook). Patch and minor bumps auto-merge once `ci` + `commitlint` pass
+  until it's a week old); commit subjects checked by `scripts/ops/commitlint.sh`
+  (in CI and in a local Git hook). Patch and minor bumps auto-merge once `ci` + `commitlint` pass
   (`dependabot-auto-merge.yml`); majors wait for a human.
 - **Dependency maintenance**: security updates are enabled separately from weekly
   version updates and bypass the ordinary seven-day cooldown. Minor/patch security
   fixes are grouped separately from majors and auto-merge after CI passes.
-  `dependency-health.yml` audits the committed lockfile daily and fails when known
-  vulnerabilities remain, including fixes blocked by upstream version pins.
+  `dependency-health.yml` audits the committed lockfile daily. It fails when a package
+  in `dependencies` has a known vulnerability, and it reports findings in
+  `devDependencies` without failing.
   Its weekly report (also available through **Run workflow**) checks each temporary
   override in isolation and lists any that can be removed. Review major-update PRs
   periodically; remove eligible overrides in a PR with passing CI. These checks do
@@ -301,7 +302,7 @@ by key, so changed labels update in place. Override the port with `PORT=8790`.
 
 Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: fork, branch,
 open a PR, and use [Conventional Commits](https://www.conventionalcommits.org/) (enforced
-by commitlint on every PR and by a local husky hook). CI must be green — run
+by `scripts/ops/commitlint.sh` on every PR and by a local Git hook). CI must be green — run
 `./scripts/ops/ci.sh` (typecheck + tests) before pushing.
 
 ## License
